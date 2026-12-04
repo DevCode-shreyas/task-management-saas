@@ -1,9 +1,9 @@
+
 #!/bin/sh
+set -e
 
 echo "Running database migrations..."
-
-npm run migrate
+./node_modules/.bin/node-pg-migrate up
 
 echo "Starting backend..."
-
-npm start
+exec node src/server.js
