@@ -1,4 +1,3 @@
-
 # Stage 1: Install dependencies
 FROM node:24-alpine AS deps
 
@@ -37,15 +36,24 @@ ENV NEXT_TELEMETRY_DISABLED=1
 ENV PORT=3000
 ENV HOSTNAME="0.0.0.0"
 
+# Upgrade Alpine OS packages and remove unused npm tooling
+RUN apk update \
+    && apk upgrade --no-cache \
+    && rm -rf /usr/local/lib/node_modules/npm \
+    && rm -f /usr/local/bin/npm /usr/local/bin/npx
+
+# Create non-root user
 RUN addgroup --system --gid 1001 nodejs \
     && adduser --system --uid 1001 nextjs
 
+# Copy standalone application
 COPY --from=builder --chown=nextjs:nodejs /app/public ./public
 
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 
+# Run as non-root user
 USER nextjs
 
 EXPOSE 3000
