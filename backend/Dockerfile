@@ -1,5 +1,7 @@
-
 FROM node:24-alpine
+
+# Patch Alpine OS packages
+RUN apk update && apk upgrade --no-cache
 
 WORKDIR /app
 
