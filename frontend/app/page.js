@@ -17,8 +17,6 @@ export default function Home() {
 
   const fetchTasks = useCallback(async () => {
     try {
-      setError("");
-
       const response = await fetch(`${API_URL}/tasks`);
 
       if (!response.ok) {
@@ -26,6 +24,8 @@ export default function Home() {
       }
 
       const data = await response.json();
+
+      setError("");
       setTasks(data);
     } catch (err) {
       setError(err.message);
@@ -35,8 +35,39 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    fetchTasks();
-  }, [fetchTasks]);
+    let ignore = false;
+
+    async function loadInitialTasks() {
+      try {
+        const response = await fetch(`${API_URL}/tasks`);
+
+        if (!response.ok) {
+          throw new Error("Unable to fetch tasks");
+        }
+
+        const data = await response.json();
+
+        if (!ignore) {
+          setError("");
+          setTasks(data);
+        }
+      } catch (err) {
+        if (!ignore) {
+          setError(err.message);
+        }
+      } finally {
+        if (!ignore) {
+          setLoading(false);
+        }
+      }
+    }
+
+    loadInitialTasks();
+
+    return () => {
+      ignore = true;
+    };
+  }, []);
 
   async function handleCreateTask(event) {
     event.preventDefault();
@@ -220,7 +251,7 @@ export default function Home() {
         <section className="welcome">
           <div>
             <h2>Welcome back!</h2>
-            <p>Here's what's happening with your tasks today.</p>
+            <p>Here&apos;s what&apos;s happening with your tasks today.</p>
           </div>
 
           <span className="date-label">
