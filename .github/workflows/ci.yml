@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   docker-build:
-    name: Build Application Docker Images
+    name: Build and Scan Application Docker Images
     runs-on: ubuntu-latest
 
     steps:
@@ -37,3 +37,24 @@ jobs:
             --build-arg NEXT_PUBLIC_API_URL=http://localhost:5000 \
             -t taskflow-frontend:ci \
             ./frontend
+
+      - name: Scan backend image with Trivy
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: taskflow-backend:ci
+          format: table
+          exit-code: '1'
+          ignore-unfixed: true
+          vuln-type: os,library
+          severity: HIGH,CRITICAL
+
+      - name: Scan frontend image with Trivy
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: taskflow-frontend:ci
+          format: table
+          exit-code: '1'
+          ignore-unfixed: true
+          vuln-type: os,library
+          severity: HIGH,CRITICAL
+          skip-setup-trivy: true
